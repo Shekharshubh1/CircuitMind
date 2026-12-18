@@ -145,3 +145,4 @@ dialog .outline{margin-top:10px;width:100%;justify-content:flex-start;padding:13
   nav button,.headtools button,.actions button{padding-left:7px;padding-right:7px;font-size:12px}
   .switch button{padding:6px 7px;font-size:12px}
 }
+#dictate{padding:3px}.prompt .row{flex-wrap:wrap;gap:4px}

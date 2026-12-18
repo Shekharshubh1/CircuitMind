@@ -3,7 +3,6 @@ import base64
 import binascii
 import json
 import os
-import re
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
@@ -11,8 +10,8 @@ from threading import Lock
 import httpx
 from pydantic import Field
 
-from .domain import AC, NAMES, UNITS, Design, StrictModel
-from .physics import objective, readings
+from .domain import NAMES, Design, StrictModel
+from .briefs import offline, PART_HINT, fixed_parts
 
 PROMPTS = Path(__file__).with_name("prompts")
 LOCK = Lock()
@@ -90,35 +89,6 @@ def complete(task, text, image=None):
         raise ModelError("Model unavailable or returned an invalid reply. Check model settings or use the form.") from exc
 
 
-def offline(text):
-    t = text.lower().replace("-", " ")
-    kinds = [k for k, pattern in {
-        "lowpass": r"low\s*pass|\blpf\b", "highpass": r"high\s*pass|\bhpf\b",
-        "bandpass": r"band\s*pass|\bbpf\b", "divider": r"divider|divide|step down",
-        "amplifier": r"non\s*inverting|amplifier|amplify|\bgain\b",
-    }.items() if re.search(pattern, t)]
-    if len(kinds) != 1 or re.search(r"(?<!non )\binverting\b|\b(active|second order|butterworth)\b", t):
-        raise ValueError("Choose a simple RC low-pass, RC high-pass, series RLC band-pass, divider or non-inverting amplifier.")
-    kind = kinds[0]
-    volts = [float(v) for v in re.findall(r"(\d+(?:\.\d+)?)\s*v(?:olts?)?\b", t)]
-    vin = volts[0] if volts else 5
-    if kind in AC:
-        m = re.search(r"(\d+(?:\.\d+)?)\s*([km]?)hz\b", t)
-        if not m:
-            raise ValueError("Include a frequency, for example 2.2 kHz.")
-        target = float(m[1])*{"": 1, "k": 1e3, "m": 1e6}[m[2]]
-    elif kind == "divider":
-        if len(volts) != 2:
-            raise ValueError("Give input then output, for example 5 V to 3.3 V divider.")
-        target = volts[1]
-    else:
-        m = re.search(r"gain\s*(?:of|=)?\s*(\d+(?:\.\d+)?)|([\d.]+)\s*[x×]", t)
-        if not m:
-            raise ValueError("Include a gain, for example gain 11.")
-        target = float(m[1] or m[2])
-    return Design(kind=kind, target=target, vin=vin)
-
-
 def interpret(brief):
     if not brief.text.strip() and not brief.image:
         raise ValueError("Enter a brief or attach a schematic.")
@@ -136,30 +106,18 @@ def interpret(brief):
     if mode() == "Offline rules":
         return offline(brief.text)
     # Explicit simple briefs have a lossless parser. Skip a paid model round trip.
-    fixed = re.search(r"(?i)\b[rcl][12]\b|ohms?|Ω|\d\s*[numµpk]?[fh]\b", brief.text)
-    if not brief.image and not fixed:
+    if not brief.image:
         try:
             return offline(brief.text)
         except ValueError:
             pass
     try:
         data = json.loads(complete("design", brief.text, brief.image))
-        if not brief.image and not fixed and isinstance(data, dict):
-            data.pop("parts", None)
+        if not brief.image and isinstance(data, dict):
+            if not PART_HINT.search(brief.text):
+                data.pop("parts", None)
+            elif explicit := fixed_parts(brief.text):
+                data["parts"] = explicit
         return Design.model_validate(data)
     except ValueError as exc:
-        raise ModelError("Could not map the response to a supported circuit. Specify topology and target or use the form.") from exc
-
-
-def explain(d, parts):
-    facts = {"circuit": NAMES[d.kind], "requested": d.target, "actual": objective(d, parts),
-             "unit": UNITS[d.kind], "input_V": d.vin, "parts_SI": parts, "readings": readings(d, parts)}
-    if mode() == "Offline rules":
-        return {
-            "lowpass": "The capacitor shunts more signal to ground as frequency rises. Doubling R1 or C1 halves the cutoff. Compare the phase before and after the corner.",
-            "highpass": "The series capacitor blocks DC. Increasing either component lowers the cutoff. Compare the output one decade above the corner.",
-            "bandpass": "The inductor and capacitor cancel at resonance. Increase R1 to broaden the passband. This ideal model omits winding resistance.",
-            "divider": "R2 sets the fraction of the input seen at the output. A load in parallel with R2 lowers that voltage. This sweep assumes no load.",
-            "amplifier": "The feedback ratio sets the gain. Raising R2 increases it. The simulated dependent source has no supply rails or clipping.",
-        }[d.kind]
-    return complete("explain", json.dumps(facts, separators=(",", ":")))
+        raise ModelError("Could not map the reply to a supported circuit. Check the topology and target or use the form.") from exc

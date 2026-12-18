@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, agent
+from . import __version__, agent, notes
 from .design import optimize, simulate
 from .domain import Design, Diagnosis
 from .faults import diagnose
@@ -77,7 +77,8 @@ def export_schematic(design: Design):
 
 @app.post("/api/explain")
 def explain(design: Design):
-    return {"text": agent.explain(design, optimize(design)["parts"]), "mode": agent.mode()}
+    generate = None if agent.mode() == "Offline rules" else agent.complete
+    return notes.explain(design, optimize(design)["parts"], generate)
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent/"web", html=True), name="web")

@@ -1,3 +1,4 @@
+import "./voice.js";
 import {$,request,busy,dialog,message,table,exportsFor} from './ui.js';
 import {fmt,part,value,schematic,plot} from './draw.js';
 import {attachDiagnosis} from './diagnose.js';
@@ -133,7 +134,7 @@ $('export').onclick=()=>exportsFor(run);
 $('explain').onclick=()=>busy($('explain'),async()=>{
   const current=run;
   const note=await request('explain',current.spec);
-  if(current===run)message('explanation',note.text+(note.mode==='Offline rules'?'':' · Model output, verify against the sweep.'));
+  if(current===run)message('explanation',note.text+' · '+note.source);
 });
 $('attach').onclick=()=>$('photo').click();
 $('photo').onchange=()=>message('photoInfo',$('photo').files[0]?.name||'');

@@ -18,7 +18,13 @@ def exercise(base):
         page = browser.new_page(viewport={"width": 1366, "height": 900})
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.add_init_script("""window.SpeechRecognition=class {
+            start(){this.onstart(); this.onresult({results:[[{transcript:"RC low-pass 1 kHz"}]]}); this.onend()}
+        }""")
+        page.on("dialog", lambda dialog: dialog.accept())
         page.goto(base)
+        page.click("#dictate")
+        expect(page.locator("#brief")).to_have_value("RC low-pass 1 kHz")
         expect(page.locator("#metric")).to_contain_text("994.72")
         page.click("#phase")
         expect(page.locator("#readout")).to_contain_text("°")

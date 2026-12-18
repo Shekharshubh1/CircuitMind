@@ -1,5 +1,6 @@
 export const $=id=>document.getElementById(id);
 const icons={
+  mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
   pulse:'M2 12h5l3-9 4 18 3-9h5',
   probe:'M16 3l5 5-9 9H7v-5zM7 17l-5 5M13 6l5 5',
   book:'M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16',
