@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CircuitMind · Analog workbench</title>
+  <link rel="stylesheet" href="/lab.css">
+  <link rel="icon" href="/logo.svg">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <a href="/" class="brand"><img src="/logo.svg" width="34" height="34" alt="">CircuitMind</a>
+  <nav aria-label="Lab">
+    <button id="work" class="active" aria-pressed="true"><i data-icon="pulse"></i>Workbench</button>
+    <button id="fault" aria-pressed="false"><i data-icon="probe"></i>Fault finder</button>
+  </nav>
+  <div class="headtools">
+    <button id="help" aria-label="Open guide"><i data-icon="book"></i><span>Guide</span></button>
+    <button id="export" class="outline" disabled><i data-icon="download"></i>Export</button>
+  </div>
+</header>
+<div class="shell">
+  <aside>
+    <section id="briefPanel">
+      <h2><i data-icon="spark"></i>Design assistant</h2>
+      <div class="prompt">
+        <textarea id="brief" rows="3" maxlength="1600" aria-label="Design brief" placeholder="Describe your circuit…">Design a 1 kHz low-pass filter for a 5 V input.</textarea>
+        <div class="row">
+          <span class="micro" id="mode">Checking…</span>
+          <button id="attach" hidden title="Attach a schematic" aria-label="Attach PNG or JPEG"><i data-icon="clip"></i></button>
+          <input type="file" id="photo" accept="image/png,image/jpeg" hidden>
+          <button id="parse">Fill fields <i data-icon="right"></i></button>
+        </div>
+      </div>
+      <p id="photoInfo" class="note" hidden></p>
+      <p id="hint" class="note" role="status" hidden></p>
+    </section>
+    <form id="design">
+      <div class="row"><h2>Parameters</h2><button type="button" id="reset"><i data-icon="reset"></i>Reset</button></div>
+      <label>Topology
+        <select id="kind">
+          <option value="lowpass">RC low-pass filter</option>
+          <option value="highpass">RC high-pass filter</option>
+          <option value="bandpass">RLC band-pass filter</option>
+          <option value="divider">Voltage divider</option>
+          <option value="amplifier">Non-inverting amplifier</option>
+        </select>
+      </label>
+      <label><span id="targetLabel">Cutoff frequency</span>
+        <span class="unit"><input id="target" required type="number" min="1" max="1000000" step="any" value="1000"><b id="targetUnit">Hz</b></span>
+      </label>
+      <div class="pair">
+        <label>Input voltage<span class="unit"><input id="vin" required type="number" value="5" min=".01" max="24" step="any"><b>V</b></span></label>
+        <label>Error limit<span class="unit"><input id="tol" required type="number" min=".01" max="20" step="any" value="2"><b>%</b></span></label>
+      </div>
+      <label>Preferred values<select id="series"><option>E24</option><option>E12</option></select></label>
+      <details id="pins"><summary>Fix component values</summary>
+        <p class="note">Leave a value blank to let the solver choose it.</p>
+        <div id="locks"></div>
+      </details>
+      <button id="simulate" class="primary"><i data-icon="play"></i>Run simulation</button>
+      <small id="dirty" hidden>Run to update the results.</small>
+    </form>
+    <div class="foot"><span class="dot"></span><span id="engine">Analytical solver</span></div>
+  </aside>
+  <main>
+    <div id="error" role="alert" hidden></div>
+    <div class="headline">
+      <div><span class="eyebrow" id="runName">SIMULATION</span><h1 id="title">Preparing circuit…</h1></div>
+      <span class="badge" id="verified" hidden></span>
+    </div>
+    <div id="bench" hidden>
+      <div class="grid">
+        <section class="card schematic">
+          <div class="row cardtop">
+            <div class="switch"><button id="diagram" class="selected">Schematic</button><button id="netlist">Netlist</button></div>
+            <button class="icon" id="expand" title="Expand schematic" aria-label="Expand schematic"><i data-icon="expand"></i></button>
+          </div>
+          <div id="drawing" class="board"></div>
+          <pre id="deck" hidden></pre>
+        </section>
+        <section class="card results">
+          <div class="row"><h2>Results</h2><span id="met" class="badge"></span></div>
+          <div id="metric"></div>
+          <div id="metrics"></div>
+        </section>
+      </div>
+      <section class="card response">
+        <div class="row cardtop">
+          <h2 id="plotTitle">Frequency response</h2>
+          <div class="switch" id="plotModes">
+            <button id="magnitude" class="selected">Magnitude</button><button id="phase">Phase</button><button id="wave">Waveform</button>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div id="chart" tabindex="0" aria-label="Response plot. Use left and right arrows to inspect points."></div>
+        <p class="note" id="readout" aria-live="polite"></p>
+      </section>
+      <section class="card details">
+        <details><summary id="traceTitle">Optimization history</summary><div id="trace"></div></details>
+      </section>
+      <section class="card details">
+        <div class="row"><h2><i data-icon="spark"></i>Design notes</h2><button id="explain" class="outline">Explain circuit</button></div>
+        <p id="explanation" hidden></p>
+      </section>
+    </div>
+    <div id="finder" hidden>
+      <section class="card details">
+        <div class="row"><h2>Compare measurements</h2><button id="demo" class="outline">Load sample fault</button></div>
+        <p class="note" id="faultHelp"></p>
+        <form id="diagnostics"><div class="pair" id="observations"></div>
+          <div class="actions"><button class="primary"><i data-icon="probe"></i>Diagnose</button><button type="reset">Clear readings</button></div>
+        </form>
+      </section>
+      <section class="card details" id="ranking" hidden>
+        <h2 id="finding"></h2><p id="next"></p><div id="hypotheses"></div>
+        <p class="note">Weights compare the tested single-part changes under an assumed noise model. They are not calibrated failure probabilities.</p>
+      </section>
+      <section class="card details"><h2>Reference circuit</h2><div class="board" id="reference"></div></section>
+    </div>
+  </main>
+</div>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+</body>
+</html>

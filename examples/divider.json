@@ -1,0 +1,6 @@
+{
+  "kind": "divider",
+  "vin": 5,
+  "target": 3.3,
+  "parts": {"R1": 4700}
+}

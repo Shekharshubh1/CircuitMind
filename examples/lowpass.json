@@ -1,0 +1,7 @@
+{
+  "kind": "lowpass",
+  "target": 1000,
+  "vin": 5,
+  "series": "E24",
+  "tolerance": 2
+}
