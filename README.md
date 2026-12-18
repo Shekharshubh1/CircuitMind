@@ -23,6 +23,12 @@ The default mode works without accounts or model downloads. Install the `ngspice
 
 For generative interpretation, explanations and optional schematic images, see [model setup](docs/MODELS.md). A compatible browser can dictate a brief. Review the transcript and the proposed values before running a simulation.
 
+## Ask questions with sources
+
+Open **Ask about this circuit** and try “What happens if I double C1?” Attach a PDF datasheet, Markdown note or text file to bring your own reference. Expand the numbered sources to inspect the matching passages.
+
+LangChain retrieves references and LangGraph routes each question. BM25 works offline. You can enable local MiniLM semantic search and a language model independently. See [RAG setup, limits and workflow](docs/RAG.md).
+
 ## A two-minute demonstration
 
 1. Start with the default **RC low-pass filter**. Open **Optimization history** to inspect selected improvements from 36,673 E24 combinations.
@@ -60,6 +66,7 @@ ngspice and KiCad CLI tests skip when their executables are absent. The browser 
 | Resume work with a short prompt | [AGENTS.md](AGENTS.md) and [current status](docs/STATUS.md) |
 | See what changed and why | [Build log](docs/PROGRESS.md) |
 | Understand calculations and diagnosis | [Engine](docs/ENGINE.md) |
+| Search datasheets or change retrieval | [RAG](docs/RAG.md) |
 | Configure a language or vision model | [Models](docs/MODELS.md) |
 | Call the service from code | [API](docs/API.md) and [examples](examples/) |
 

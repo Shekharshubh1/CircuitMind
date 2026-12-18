@@ -1,5 +1,13 @@
 # Build log
 
+## 19 December 2026 · v0.2.0 · retrieval and grounded answers
+
+- [ab2c98c](https://github.com/Shekharshubh1/CircuitMind/commit/ab2c98c) added LangChain document splitting and retrieval, optional local embeddings and a compiled LangGraph workflow. The new API handles questions and a single request-scoped attachment.
+- [7ceed2d](https://github.com/Shekharshubh1/CircuitMind/commit/7ceed2d) added the workbench question form, numbered excerpts, page references and upload isolation checks.
+- The [retrieval evaluation](RAG.md#retrieval-evaluation) caught a resonance ranking error. Both modes passed the revised 15-case development set after clarifying the text.
+- The full test environment passed 32 tests. A clean base installation passed 31 with the optional MiniLM check skipped. PDF retrieval returned a passage from page two, and the same query without the attachment found no match. Browser tests exercised source expansion, attachment clearing and literal rendering of embedded markup.
+- A live Qwen2.5 0.5B run with MiniLM produced three close paraphrases that could be linked to the leading passage. Two other replies failed the lexical support rule, and the graph selected direct excerpts. No model call was needed for a separate unrelated question.
+
 ## 19 December 2026 · initial working release
 
 | Commit | What changed | Evidence |

@@ -6,6 +6,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = {
+    "rag": ("docs/RAG.md", "python -m unittest tests.test_rag",
+            "circuitmind/rag/documents.py circuitmind/rag/retrieve.py circuitmind/rag/embeddings.py circuitmind/rag/graph.py web/research.js"),
     "engine": ("docs/ENGINE.md", "python -m unittest tests.test_engine",
                "circuitmind/domain.py circuitmind/physics.py circuitmind/design.py circuitmind/spice.py"),
     "faults": ("docs/ENGINE.md", "python -m unittest tests.test_engine.Engine.test_fault_isolation",

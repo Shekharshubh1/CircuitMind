@@ -7,6 +7,7 @@ Read `docs/STATUS.md` and one relevant row below. Run `python scripts/context.py
 | New topology or part limit | docs/ENGINE.md, circuitmind/domain.py | tests.test_engine |
 | Search or sweep | circuitmind/{design,physics,spice}.py | tests.test_engine |
 | Diagnose | circuitmind/faults.py, web/diagnose.js | tests.test_engine.Engine.test_fault_isolation |
+| Document retrieval or graph | docs/RAG.md, circuitmind/rag/graph.py, web/research.js | tests.test_rag |
 | AI or images | docs/MODELS.md, circuitmind/agent.py, circuitmind/prompts/ | tests.test_api |
 | HTTP | docs/API.md, circuitmind/api.py | tests.test_api |
 | UI | web/app.js, then draw.js, ui.js or lab.css as needed | scripts/smoke_ui.py |

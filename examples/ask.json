@@ -1,0 +1,4 @@
+{
+  "design": {"kind": "lowpass", "target": 1000, "vin": 5},
+  "question": "What happens if I double C1?"
+}

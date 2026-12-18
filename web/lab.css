@@ -157,3 +157,4 @@ dialog .outline{margin-top:10px;width:100%;justify-content:flex-start;padding:13
 #sources summary{font-size:13px;color:#4f4a87}
 #sources p{margin:8px 0 0;color:#505a76;font-size:13px;white-space:pre-wrap}
 @media(max-width:480px){#retriever{margin-left:0}.paperrow{gap:6px}#answerPanel{padding:12px}}
+@media(max-width:480px){#research>.row{align-items:flex-start;gap:8px;flex-direction:column}#research label{margin-top:12px}#retriever{flex-basis:100%}}
