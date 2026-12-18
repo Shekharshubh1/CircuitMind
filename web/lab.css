@@ -146,3 +146,14 @@ dialog .outline{margin-top:10px;width:100%;justify-content:flex-start;padding:13
   .switch button{padding:6px 7px;font-size:12px}
 }
 #dictate{padding:3px}.prompt .row{flex-wrap:wrap;gap:4px}
+.askrow,.paperrow{display:flex;align-items:center;gap:10px;margin-top:9px}
+.askrow input{margin:0;height:44px}.askrow .primary{height:44px;padding:0 20px}
+.paperrow{flex-wrap:wrap;margin-top:12px}.paperrow button{padding:6px 10px;font-size:12px}
+#retriever{margin-left:auto}#paperName,#sources summary,#explanation,#sources p{overflow-wrap:anywhere}
+#answerPanel{margin-top:18px;background:#f8f8fe;padding:16px;border-radius:10px}
+#answerPanel .eyebrow{color:var(--violet);letter-spacing:.4px}
+#explanation{margin:6px 0 12px;color:var(--ink)}
+#sources details{border-top:1px solid var(--line);padding:10px 0}
+#sources summary{font-size:13px;color:#4f4a87}
+#sources p{margin:8px 0 0;color:#505a76;font-size:13px;white-space:pre-wrap}
+@media(max-width:480px){#retriever{margin-left:0}.paperrow{gap:6px}#answerPanel{padding:12px}}

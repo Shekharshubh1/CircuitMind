@@ -1,3 +1,4 @@
+import {configureResearch,resetResearch} from "./research.js";
 import "./voice.js";
 import {$,request,busy,dialog,message,table,exportsFor} from './ui.js';
 import {fmt,part,value,schematic,plot} from './draw.js';
@@ -97,7 +98,7 @@ function render(result){
   caption.className='note';
   caption.textContent='Up to five improving candidates are shown. The final row is the selected design.';
   $('trace').append(caption);
-  message('explanation','');
+  resetResearch(run);
   $('export').disabled=false;
   $('dirty').hidden=JSON.stringify(spec())===JSON.stringify(d);
   if(!run.ac)mode='magnitude';
@@ -131,11 +132,6 @@ $('diagram').onclick=()=>switchSchematic(false);
 $('netlist').onclick=()=>switchSchematic(true);
 $('expand').onclick=()=>dialog('Circuit schematic','<div class="board">'+schematic(run)+'</div>');
 $('export').onclick=()=>exportsFor(run);
-$('explain').onclick=()=>busy($('explain'),async()=>{
-  const current=run;
-  const note=await request('explain',current.spec);
-  if(current===run)message('explanation',note.text+' · '+note.source);
-});
 $('attach').onclick=()=>$('photo').click();
 $('photo').onchange=()=>message('photoInfo',$('photo').files[0]?.name||'');
 $('parse').onclick=()=>busy($('parse'),async()=>{
@@ -158,6 +154,7 @@ for(const id of ['magnitude','phase','wave'])$(id).onclick=()=>{mode=id;draw()};
 new ResizeObserver(()=>draw()).observe($('chart'));
 setKind();
 request('config').then(c=>{
+  configureResearch(c);
   $('mode').textContent=c.mode;
   $('attach').hidden=!c.vision;
   $('engine').textContent=c.spice?'Analytical solver + ngspice':'Analytical solver';
