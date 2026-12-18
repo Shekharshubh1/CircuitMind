@@ -1,4 +1,5 @@
 """Local API. Static assets share the API origin. No model key is exposed to the page."""
+import os
 import shutil
 from pathlib import Path
 
@@ -7,7 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, agent, notes
+from . import __version__, agent
+from .rag.graph import Question, answer
 from .design import optimize, simulate
 from .domain import Design, Diagnosis
 from .faults import diagnose
@@ -52,7 +54,8 @@ async def bad_value(_, error):
 
 @app.get("/api/config")
 def config():
-    return {"mode": agent.mode(), "vision": agent.vision(), "spice": bool(shutil.which("ngspice"))}
+    return {"mode": agent.mode(), "vision": agent.vision(), "spice": bool(shutil.which("ngspice")),
+            "retrieval": "BM25 + MiniLM" if os.getenv("CM_EMBED_DIR") else "BM25"}
 
 
 @app.post("/api/interpret", response_model=Design)
@@ -77,8 +80,14 @@ def export_schematic(design: Design):
 
 @app.post("/api/explain")
 def explain(design: Design):
+    return ask(Question(design=design))
+
+
+@app.post("/api/ask")
+def ask(request: Question):
+    design = request.design
     generate = None if agent.mode() == "Offline rules" else agent.complete
-    return notes.explain(design, optimize(design)["parts"], generate)
+    return answer(design, optimize(design)["parts"], generate, request.question, request.attachment)
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent/"web", html=True), name="web")
