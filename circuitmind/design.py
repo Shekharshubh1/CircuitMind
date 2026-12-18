@@ -1,4 +1,5 @@
 """Enumerate preferred values, simulate, rank and independently verify the best fit."""
+from bisect import bisect_left
 from itertools import product
 from math import log10, pi, sqrt
 
@@ -34,7 +35,8 @@ def candidates(d):
         p = dict(zip(choices, values))
         if "R1" not in p:
             r = sqrt(p["L1"] / p["C1"])  # Q close to one
-            p["R1"] = min(resistors, key=lambda x: abs(x-r))
+            i = bisect_left(resistors, r)
+            p["R1"] = min(resistors[max(0, i-1):i+1], key=lambda x: abs(x-r))
         yield p
 
 
@@ -46,7 +48,8 @@ def optimize(d: Design) -> dict:
         value = objective(d, p)
         error = abs(value/d.target - 1)*100
         if d.kind == "bandpass":
-            tie = abs(log10(sqrt(p["L1"]/p["C1"])/p["R1"]))
+            tie = (round(abs(log10(sqrt(p["L1"]/p["C1"])/p["R1"])), 10),
+                   abs(log10(p["R1"]/1000)))
         else:
             tie = abs(log10(p["R1"]/10000))
         score = (round(error, 10), tie)
