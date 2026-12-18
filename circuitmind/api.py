@@ -11,6 +11,7 @@ from . import __version__, agent
 from .design import optimize, simulate
 from .domain import Design, Diagnosis
 from .faults import diagnose
+from .kicad import schematic
 
 app = FastAPI(title="CircuitMind", version=__version__)
 
@@ -67,6 +68,11 @@ def run(design: Design):
 @app.post("/api/diagnose")
 def investigate(request: Diagnosis):
     return diagnose(request)
+
+
+@app.post("/api/kicad")
+def export_schematic(design: Design):
+    return {"source": schematic(design, optimize(design)["parts"])}
 
 
 @app.post("/api/explain")

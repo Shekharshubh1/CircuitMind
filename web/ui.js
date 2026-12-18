@@ -88,5 +88,14 @@ export function exportsFor(run){
     button.onclick=()=>{download(name,body,type);$('modal').close()};
     list.append(button);
   }
+  const edit=document.createElement('button');
+  edit.className='outline';
+  edit.textContent='Editable KiCad schematic (.kicad_sch)';
+  edit.onclick=()=>busy(edit,async()=>{
+    const result=await request('kicad',run.spec);
+    download('circuit.kicad_sch',result.source,'text/plain');
+    $('modal').close();
+  });
+  list.append(edit);
   dialog('Export this run',list);
 }

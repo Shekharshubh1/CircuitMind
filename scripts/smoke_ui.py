@@ -27,7 +27,7 @@ def exercise(base):
         page.click("#netlist")
         expect(page.locator("#deck")).to_contain_text("R1 in out 10000")
         page.click("#diagram")
-        for i, ext in enumerate(["cir", "json", "csv", "svg"]):
+        for i, ext in enumerate(["cir", "json", "csv", "svg", "kicad_sch"]):
             page.click("#export")
             with page.expect_download() as download:
                 page.locator("#content button").nth(i).click()
@@ -38,6 +38,8 @@ def exercise(base):
                 assert json.loads(data)["met"]
             elif ext == "svg":
                 ElementTree.fromstring(data)
+            elif ext == "kicad_sch":
+                assert data.startswith("(kicad_sch")
             elif ext == "cir":
                 assert data.endswith(".end\n")
             else:
@@ -71,7 +73,7 @@ def exercise(base):
         expect(page.locator("#met")).to_have_text("Outside limit")
         assert not errors, errors
         browser.close()
-        print("Browser checks passed for 5 topologies, 4 viewport widths, 4 exports and fault isolation.")
+        print("Browser checks passed for 5 topologies, 4 viewport widths, 5 exports and fault isolation.")
 
 
 if __name__ == "__main__":
